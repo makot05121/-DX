@@ -99,7 +99,7 @@ APIアクセス回数と実行リソースを削減します。
 構造化JSONログを出力し、
 障害発生時の原因特定・追跡を可能にします。
 
-## 4. Architecture
+## Architecture
 
 本システムは、GASをオーケストレーション層として、
 Gmail / OpenAI API / Notion / Google Slidesを接続しています。
@@ -149,5 +149,67 @@ Gmail / OpenAI API / Notion / Google Slidesを接続しています。
                     │   Internal Sharing  │
                     │  / Decision Making  │
                     └─────────────────────┘
-    ```
-                
+```
+## Knowledge Circulation Loop
+
+本システムでは、情報を単発で処理するのではなく、外部情報と現場情報を継続的に循環させることを重視しています。
+下記の構造により、外部環境の変化 → 組織内の知識 → 現場の課題 → 戦略・政策という知識循環を継続的に回すことを目指しています。
+
+```text
+External Trends
+      │
+      ▼
+Daily Intelligence
+      │
+      ▼
+Weekly Synthesis
+      │
+      ├───────────────┐
+      │               │
+      ▼               ▼
+Internal Sharing   Field Feedback
+                      │
+                      ▼
+                Field Pain / Insight
+                      │
+                      ▼
+                Monthly Strategy
+                      │
+                      ▼
+             Policy / Budget Ideas
+                      │
+                      ▼
+                New Actions
+                      │
+                      └──────────→ Field
+```
+
+## Security / Governance
+
+自治体業務での利用を想定し、AIの生成能力だけでなく、情報管理・実行制御・追跡可能性を考慮して設計しています。
+
+### Secrets Management
+APIキーやデータベースIDなどの機密情報は、ソースコードへ直接記載せず、Google Apps ScriptのScript Propertiesから取得する構成としています。
+
+```text
+Source Code
+     │
+     ├── Business Logic
+     └── No Secrets
+     
+Script Properties
+     │
+     ├── API Keys
+     ├── Database IDs
+     └── Configuration
+```
+
+### Execution Control
+
+`LockService` による排他制御を実装し、時間主導型トリガーの重複実行による、
+
+二重登録
+APIの不要な消費
+同一データの重複処理
+
+を防止します。
